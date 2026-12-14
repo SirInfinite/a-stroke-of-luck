@@ -26,6 +26,7 @@ func test_appearance_defaults_persists_and_rejects_unknown_values() -> void:
 	assert_eq(settings.ui_appearance, &"dark")
 	settings.ui_appearance = &"light"
 	var path := "user://human_playtest_fix_20260906/test_appearance.cfg"
+	assert_eq(DirAccess.make_dir_recursive_absolute(path.get_base_dir()), OK)
 	assert_eq(settings.save_to(path), OK)
 	var restored := GameSettings.new()
 	assert_eq(restored.load_from(path), OK)
