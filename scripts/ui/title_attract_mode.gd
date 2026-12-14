@@ -4,6 +4,7 @@ extends Control
 const BiomeDatabase := preload("res://scripts/biome_database.gd")
 const HoleGenerator := preload("res://scripts/hole_generator.gd")
 const UIStyleScript := preload("res://scripts/ui/ui_style.gd")
+const Art := preload("res://scripts/presentation/world_art.gd")
 
 const SAFE_SEED := 486271
 const LOOP_SECONDS := 11.5
@@ -62,6 +63,7 @@ func _draw() -> void:
 		var fit := maxf(cover.x / _scenic_art.get_width(), cover.y / _scenic_art.get_height())
 		var extent := _scenic_art.get_size() * fit
 		draw_texture_rect(_scenic_art, Rect2((size - extent) * 0.5 + parallax * 0.65, extent), false)
+		_draw_clubhouse()
 		return
 	var base: Color = background.get("primary", Color("245c3a"))
 	var secondary: Color = background.get("secondary", Color("3f7d44"))
@@ -173,6 +175,56 @@ func _draw_ball(center: Vector2, radius: float, alpha: float) -> void:
 	draw_circle(center, radius, Color(UIStyleScript.PAPER, alpha))
 	for offset in [Vector2(-0.3, -0.25), Vector2(0.35, -0.3), Vector2(0.1, 0.35)]:
 		draw_circle(center + offset * radius, maxf(1.0, radius * 0.09), Color(UIStyleScript.INK_SOFT, 0.34 * alpha))
+
+
+func _draw_clubhouse() -> void:
+	# Layered 270-line landscape beneath the existing logo and menu.
+	var unit := size.y / 270.0
+	var width := size.x / unit
+	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE * unit)
+	var drift := roundf(parallax.x / unit * 0.28)
+	for layer in 4:
+		var color: Color = [Color("243f36"), Color("91ad4e"), Color("50824a"), Color("24533f")][layer]
+		var points := PackedVector2Array([Vector2(-2, 272)])
+		for x in range(-2, ceili(width) + 5, 3):
+			var t := (float(x) - drift) / width
+			var y := 216.0 + sin(t * 9.0) * 5.0 - cos(t * 5.0) * 9.0
+			if layer == 3: y = 250.0 + sin(t * 7.0 - 1.4) * 13.0
+			var top: float = roundf(y) + [0.0, 2.0, 6.0, 0.0][layer]
+			points.append(Vector2(x, top))
+			points.append(Vector2(x + 3, top))
+		points.append(Vector2(width + 6, 272))
+		draw_colored_polygon(points, color)
+	# Winding cart track with discrete bands and broken turf highlights.
+	for row in range(226, 272):
+		var t := (row - 226.0) / 46.0
+		var cx := roundf(width * (0.55 + 0.095 * sin(t * 4.2)) + drift)
+		var half := roundf(8 + 33 * t)
+		draw_rect(Rect2(cx - half - 2, row, 2 * half + 4, 1), Color("795541"))
+		draw_rect(Rect2(cx - half, row, 2 * half, 1), Color("cc9151"))
+		draw_rect(Rect2(cx - half, row, 3, 1), Color("efbf70"))
+	for i in 42:
+		var p := Vector2(floorf(width * fposmod(i * 0.618, 1.0)), 229 + i * 13 % 39)
+		if p.x > width * 0.37 and p.x < width * 0.76: continue
+		draw_rect(Rect2(p, Vector2(4, 1)), Color("87aa55"))
+		draw_rect(Rect2(p + Vector2(3, -2), Vector2(2, 2)), Color("87aa55"))
+	_prop("atelier/meadow_landmark", Vector2(18 + drift, 220), 102)
+	_prop("atelier/meadow_landmark", Vector2(width - 4 + drift, 216), 78)
+	_prop("meadow_03/fence", Vector2(width * 0.16, 225), 28)
+	_prop("atelier/clubhouse", Vector2(width * 0.55 + drift, 227), 60)
+	_prop("atelier/cart", Vector2(width * 0.65 + drift, 245), 34)
+	_prop("meadow_03/buttercups", Vector2(width * 0.085, 253), 30)
+	_prop("meadow_03/buttercups", Vector2(width * 0.89, 258), 24)
+	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+
+
+func _prop(path: String, foot: Vector2, height: float) -> void:
+	var art := Art.texture(path)
+	var extent := (art.get_size() * height / art.get_height()).round()
+	var at := (foot - Vector2(extent.x * 0.5, height)).round()
+	draw_rect(Rect2(at.x + 4, foot.y - 2, extent.x - 6, 3), Color("17372c", 0.64))
+	draw_rect(Rect2(at.x + 8, foot.y + 1, extent.x - 14, 2), Color("17372c", 0.48))
+	draw_texture_rect(art, Rect2(at, extent), false)
 
 
 func _draw_menu_scrim(rect: Rect2) -> void:

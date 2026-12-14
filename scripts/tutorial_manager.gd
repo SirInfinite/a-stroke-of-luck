@@ -32,11 +32,15 @@ class Highlight:
 
 	func _draw() -> void:
 		var pulse_radius := radius + sin(pulse) * 5.0
-		draw_arc(Vector2.ZERO, pulse_radius, 0.0, TAU, 48, Color(1.0, 0.92, 0.24, 0.95), 4.0)
-		draw_arc(Vector2.ZERO, pulse_radius + 10.0, 0.0, TAU, 48, Color(1.0, 1.0, 1.0, 0.32), 2.0)
+		# Leave the cardinal axes open for the shot preview.
+		for corner in 4:
+			var angle := corner * PI * 0.5
+			draw_arc(Vector2.ZERO, pulse_radius, angle + 0.26, angle + 1.31, 10, Color("161a24"), 8)
+			draw_arc(Vector2.ZERO, pulse_radius, angle + 0.26, angle + 1.31, 10, Color("ffcf43"), 4)
 		var arrow_start := Vector2(-90.0, -70.0)
 		var arrow_end := Vector2(-32.0, -24.0)
-		draw_line(arrow_start, arrow_end, Color(1.0, 0.92, 0.24, 0.95), 5.0)
+		draw_line(arrow_start, arrow_end, Color("161a24"), 9.0)
+		draw_line(arrow_start, arrow_end, Color("ffcf43"), 5.0)
 		draw_colored_polygon(PackedVector2Array([
 			arrow_end,
 			arrow_end + Vector2(-18.0, -2.0),

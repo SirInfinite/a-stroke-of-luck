@@ -8,6 +8,11 @@ signal palette_changed
 const Catalog := preload("res://scripts/ui/icon_catalog.gd")
 const Style := preload("res://scripts/ui/ui_style.gd")
 const SMALL_MAX := 32.0
+const Art := preload("res://scripts/presentation/world_art.gd")
+const BADGES := {
+	&"curse": "curse", &"benefit": "clover", &"coin": "coin", &"shop": "shop",
+	&"help": "scorecard", &"card": "bag",
+}
 
 var _canonical_ink := Style.PAPER
 var _painting_ink := false
@@ -65,6 +70,14 @@ func apply_appearance(mode: StringName) -> void:
 func draw_glyph(id: StringName, bounds: Rect2, ink: Color, force_regular := false) -> void:
 	var extent := minf(bounds.size.x, bounds.size.y)
 	if extent <= 0.0:
+		return
+	var key := Catalog.canonical(id)
+	if extent >= 22 and (key in BADGES or key in Art.BIOMES):
+		var path_id: String = BADGES.get(key, String(key) + "_landmark")
+		var badge := Art.texture("atelier/" + path_id)
+		var fit := badge.get_size() * (extent / maxf(badge.get_width(), badge.get_height()))
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		draw_texture_rect(badge, Rect2((bounds.get_center() - fit * 0.5).round(), fit.round()), false)
 		return
 	var render_scale := get_viewport().get_stretch_transform().get_scale()
 	var path := Catalog.asset_path(id, small_tier_for(extent, minf(render_scale.x, render_scale.y)) and not force_regular)

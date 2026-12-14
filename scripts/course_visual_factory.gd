@@ -113,7 +113,7 @@ static func create_moving_hazard_visual(hazard_type: StringName, size: Vector2, 
 	root.name = "MovingHazardVisual_%s" % hazard_type
 	root.set_meta(&"hazard_type",hazard_type)
 	root.set_meta(&"visual_footprint",Vector2(100,100) if hazard_type==&"falling_ice" else size)
-	var path := "objects/pendulum"
+	var path := "atelier/pendulum"
 	var visual_name := "StoneMass"
 	if hazard_type==&"falling_ice": path="objects/ice_block"; visual_name="IceBlock"; size=Vector2(100,100)
 	elif hazard_type in [&"rotating_lava_rod",&"rotating_fire_rod"]: path="objects/fire_rod"; visual_name="FireRod"

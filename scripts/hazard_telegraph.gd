@@ -98,6 +98,10 @@ func _draw_collision_silhouette() -> void:
 
 
 func _draw_fall_timing(phase: float) -> void:
+	# A fixed warning remains legible when motion is reduced.
+	var ink := Color("ffcf43") if not fall_triggered else Color("ffefbd")
+	draw_rect(Rect2(-5, -21, 10, 27), ink)
+	draw_rect(Rect2(-5, 12, 10, 10), ink)
 	var warning_phase := phase if fall_triggered else (sin(elapsed * 2.4) + 1.0) * 0.5
 	var inset := lerpf(12.0, 3.0, warning_phase)
 	draw_rect(Rect2(-region_size * 0.5, region_size).grow(-inset), Color(danger_color, lerpf(0.3, 0.92, warning_phase)), false, 2.0)

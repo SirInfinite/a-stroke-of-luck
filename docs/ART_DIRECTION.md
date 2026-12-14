@@ -1,5 +1,15 @@
 # Art Direction
 
+## Production pixel art · 2026-12-14
+
+Use the [current guide, inventory and source ledger](ART_PROGRESS.md) and
+[matched screen comparisons](ART_REVIEW.md) for the normal game. The Meadow
+and Snow pilots establish scale, value hierarchy and light direction. The
+current eight equipment silhouettes use centered, transparent 80 px canvases
+with a separate square frame. Preserve the Jersey 10 family, wordmark,
+single stationary tee and procedural course joins described below.
+The older cards and terrain remain available for comparison.
+
 ## 2026-09-24 approved production direction
 
 The latest owner direction supersedes the older sample's toy-like, minimal-vector and
@@ -221,7 +231,7 @@ The following describes the preserved vector tooling and remaining small semanti
 - **Source/export:** `tools/build_brand_assets.py` is the editable vector source
   and deterministic SVG generator. Runtime assets are semantic
   `assets/ui/icons/icon_<meaning>[_small].svg`; `IconCatalog` is the sole lookup.
-  `tools/export_brand_rasters.gd` uses Godot's SVG rasterizer to produce the five
+  `tools/export_brand_rasters.gd` uses Godot's SVG rasterizer to produce the six
   app sizes and their Windows ICO. Do not hand-edit generated outputs or add
   numbered “final” variants. `--check` verifies vector/source parity.
 

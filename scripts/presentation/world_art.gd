@@ -29,15 +29,27 @@ static func floor_sprite(biome: StringName, cell: Vector2i, putting: bool, size 
 	var material := "green" if putting else "fairway"
 	var variant := "a" if posmod(cell.x + cell.y, 2) == 0 else "b"
 	var quiet := "_quiet" if putting or posmod(cell.x * 5 + cell.y * 11, 13) != 0 else ""
-	return sprite("terrain/%s_%s_%s%s" % [biome, material, variant, quiet], Vector2.ZERO, size)
+	return sprite("atelier/%s_%s_%s%s" % [biome, material, variant, quiet], Vector2.ZERO, size)
 
 static func biome_for_ambience(id: StringName) -> StringName:
 	return {&"meadow_breeze":&"meadow", &"dry_wind":&"desert", &"leaf_rustle":&"autumn",
 		&"winter_gust":&"snow", &"swamp_night":&"swamp", &"volcanic_rumble":&"volcanic"}.get(id, &"meadow")
 
-static func landmark(biome: StringName) -> String:
-	return {&"meadow":"willow", &"desert":"cactus", &"autumn":"maple", &"snow":"spruce",
-		&"swamp":"cypress", &"volcanic":"basalt_columns"}.get(biome, "willow")
+const BANK_PROPS := {
+	&"meadow": ["meadow_03/fence", "meadow_03/buttercups", "atelier/birdhouse"],
+	&"desert": ["atelier/hoodoo", "atelier/agave", "atelier/prickly_pear"],
+	&"autumn": ["atelier/stump", "atelier/leaves", "atelier/pumpkins"],
+	&"snow": ["snow_12/timber", "snow_12/shrub", "atelier/lodge"],
+	&"swamp": ["atelier/reeds", "atelier/fungi", "atelier/roots"],
+	&"volcanic": ["atelier/snag", "atelier/obsidian", "atelier/thorns"],
+}
+
+static func landscape_path(biome: StringName, variant: int, bank: bool) -> String:
+	if biome not in BIOMES:
+		biome = &"meadow"
+	if bank:
+		return BANK_PROPS[biome][variant % 3]
+	return "atelier/%s_landmark" % biome
 
 static func stone_colors(biome: StringName) -> Array[Color]:
 	var values: Array = {

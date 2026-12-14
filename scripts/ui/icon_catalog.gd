@@ -96,7 +96,7 @@ const ALIASES := {
 	&"reward": &"star",
 }
 const ROOT := "res://assets/ui/icons/"
-const CARD_ROOT := "res://assets/presentation/cards/"
+const CARD_ROOT := "res://assets/presentation/cards/atelier/"
 const CARD_IDS: Array[StringName] = [
 	&"overdrive_driver", &"rangefinder_lens", &"sand_cleats", &"heavy_core",
 	&"lucky_putter", &"power_club", &"coin_magnet", &"gust_guard",

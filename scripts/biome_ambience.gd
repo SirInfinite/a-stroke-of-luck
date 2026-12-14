@@ -65,12 +65,40 @@ func _build_layout() -> void:
 			var offset := tangent * (-24.0 if detail == 0 else 48.0)
 			var scale_value := rng.randf_range(0.82,1.15) * (1.0 if detail==0 else 0.64)
 			static_details.append({"position":at+offset,"scale":scale_value,"variant":index,"phase":rng.randf_range(0,TAU)})
+	_add_bank_details()
 	for index in PARTICLE_COUNT:
 		var group: Dictionary = landscape[index%LANDSCAPE_GROUPS]
 		var velocity := Vector2(28,4)
 		if biome in [&"autumn",&"snow"]: velocity=Vector2(8,21)
 		elif biome in [&"swamp",&"volcanic"]: velocity=Vector2(5,-19)
 		particles.append({"position":Vector2(group.position)+Vector2(rng.randf_range(-120,120),rng.randf_range(-100,100)),"velocity":velocity*rng.randf_range(0.65,1.3),"duration":rng.randf_range(7,13),"phase":rng.randf_range(0,14),"scale":rng.randf_range(0.8,1.35)})
+
+func _add_bank_details() -> void:
+	# Only the upper lip exposes an upright silhouette. Leave ample space
+	# between landmarks and reject narrow channels beneath other lanes.
+	var candidates := boundary_roots.duplicate()
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return hash([a.position, visual_seed]) < hash([b.position, visual_seed]))
+	var count := 0
+	for anchor in candidates:
+		if anchor.direction != Vector2.UP: continue
+		var foot: Vector2 = anchor.position + Vector2.UP * 12
+		var clear := true
+		for other in static_details:
+			if foot.distance_squared_to(other.position) < 210.0 * 210.0:
+				clear = false
+				break
+		if not clear: continue
+		var bounds := Rect2(foot - Vector2(60, 112), Vector2(120, 112))
+		for cell in course_cells:
+			if bounds.intersects(cell.grow(24)):
+				clear = false
+				break
+		if not clear: continue
+		static_details.append({"position":foot, "variant":count, "scale":1.0, "bank":true})
+		count += 1
+		if count >= 8: break
+
 
 func _build_ground() -> void:
 	boundary_roots.clear()
@@ -85,13 +113,16 @@ func _ready() -> void:
 	# Ground contact, sprite origin and placement are fixed once per course.
 	for index in static_details.size():
 		var detail: Dictionary = static_details[index]
-		var path := "objects/"+Art.landmark(biome)
+		var bank := bool(detail.get("bank", false))
+		var path := Art.landscape_path(biome, int(detail.variant), bank)
 		var sprite := Art.sprite(path)
 		sprite.name = "AnchoredLandmark%d"%index
 		sprite.centered = false
-		sprite.scale = Vector2.ONE * 2.1 * float(detail.scale)
+		var height := (82.0 if detail.variant % 3 == 0 else 52.0) if bank else 174.0 * float(detail.scale)
+		var max_width := 110.0 if bank else 196.0
+		sprite.scale = Vector2.ONE * minf(height / sprite.texture.get_height(), max_width / sprite.texture.get_width())
 		sprite.position = Vector2(detail.position) - Vector2(sprite.texture.get_width()*0.5,sprite.texture.get_height())*sprite.scale
-		sprite.modulate = Color(0.72,0.81,0.77)
+		sprite.modulate = Color(0.84,0.88,0.85) if bank else Color(0.73,0.82,0.8)
 		add_child(sprite)
 
 func _process(delta: float) -> void:

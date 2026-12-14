@@ -14,6 +14,13 @@ func _draw() -> void:
 	if not illustration:
 		draw_glyph(icon_name, Rect2(Vector2.ZERO, size), icon_color)
 		return
-	var extent := minf(minf(size.x, size.y), maximum_extent)
+	var extent := floorf(minf(minf(size.x, size.y), maximum_extent) * 0.95)
 	var destination := Rect2((size - Vector2.ONE * extent) * 0.5, Vector2.ONE * extent)
+	# Square enamel recess. The transparent gutter also covers 4% focus zoom.
+	draw_rect(destination, Color("121e30"))
+	draw_rect(destination.grow(-3), Color("344458"))
+	draw_rect(destination.grow(-6), Color("233549"))
+	var bevel := Color("d7b077")
+	for corner in [destination.position, destination.end - Vector2(8, 8)]:
+		draw_rect(Rect2(corner, Vector2(8, 8)), bevel)
 	draw_texture_rect(illustration, destination, false, Color.WHITE)

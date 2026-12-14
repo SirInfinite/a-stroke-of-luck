@@ -8,6 +8,7 @@ var biome: StringName = &"meadow"
 var neighbors: Array[Rect2] = []
 var image_sprite: Sprite2D
 var rim: Texture2D
+var is_guard := false
 
 func configure(size: Vector2, at: Vector2, biome_id: StringName) -> void:
 	dimensions = size
@@ -56,6 +57,15 @@ func _draw() -> void:
 				var end := minf(extent * 0.5, -extent * 0.5 + index * pixel)
 				_draw_edge(edge, start, end - start, pixel)
 				run_start = -1
+	if is_guard:
+		# A central brass binding distinguishes a bank obstacle from a loose rim.
+		var horizontal := dimensions.x > dimensions.y
+		var band := Vector2(16, dimensions.y - 6) if horizontal else Vector2(dimensions.x - 6, 16)
+		var plate := Rect2(-band * 0.5, band)
+		draw_rect(plate, Color("161a24"))
+		draw_rect(plate.grow(-3), Color("bd7845"))
+		draw_rect(Rect2(plate.position + Vector2(3, 3), Vector2(band.x - 6, 3)), Color("ffcf43"))
+		draw_rect(Rect2(-Vector2.ONE * 2, Vector2.ONE * 4), Color("54372e"))
 
 func _draw_edge(edge: int, along: float, length: float, pixel: float) -> void:
 	var horizontal := edge % 2 == 0

@@ -85,7 +85,8 @@ func setup(new_ball: RigidBody2D, new_camera: Camera2D, overlay_layer: CanvasLay
 	trail.width_curve = taper
 	var fade := Gradient.new()
 	fade.set_color(0, Color(OFF_WHITE, 0.0))
-	fade.set_color(1, Color(OFF_WHITE, 0.82))
+	fade.add_point(0.62, Color("ffd17a", 0.32))
+	fade.set_color(fade.get_point_count() - 1, Color(OFF_WHITE, 0.68))
 	trail.gradient = fade
 	trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	trail.end_cap_mode = Line2D.LINE_CAP_ROUND
@@ -288,11 +289,9 @@ func _spawn_roll_tick(position: Vector2, direction: Vector2) -> void:
 		return
 	var tick := Line2D.new()
 	tick.name = "RollingTick"
-	tick.position = position
+	tick.position = position - direction * 16.0
 	tick.width = 2.0
-	tick.default_color = Color(OFF_WHITE, 0.3)
-	tick.begin_cap_mode = Line2D.LINE_CAP_ROUND
-	tick.end_cap_mode = Line2D.LINE_CAP_ROUND
+	tick.default_color = Color(OFF_WHITE, 0.24)
 	var side := direction.orthogonal() * 6.0
 	tick.points = PackedVector2Array([-side, side])
 	transient_root.add_child(tick)
@@ -329,11 +328,10 @@ func _spawn_radial_burst(position: Vector2, color: Color, ray_count: int, radius
 		var angle := TAU * float(i) / float(ray_count)
 		var direction := Vector2(cos(angle), sin(angle))
 		var ray := Line2D.new()
-		ray.width = 2.5
-		ray.default_color = Color(color, 0.68)
-		ray.begin_cap_mode = Line2D.LINE_CAP_ROUND
-		ray.end_cap_mode = Line2D.LINE_CAP_ROUND
-		ray.points = PackedVector2Array([direction * radius * 0.35, direction * radius])
+		ray.width = 3.0
+		ray.default_color = Color(color.lerp(GOLD, 0.4 if i % 2 == 0 else 0.0), 0.68)
+		var inner := maxf(13.0, radius * 0.48)
+		ray.points = PackedVector2Array([direction * inner, direction * maxf(inner + 4.0, radius)])
 		burst.add_child(ray)
 	transient_root.add_child(burst)
 	_fade_and_free(burst, duration, Vector2.ONE * 1.18)
@@ -388,12 +386,13 @@ func _spawn_confetti(position: Vector2, color: Color, piece_count: int, duration
 		var piece := Polygon2D.new()
 		piece.name = "StopConfetti"
 		piece.set_meta(&"feedback_kind", &"stop_confetti")
-		piece.position = position
+		# Leave the ball's footprint clear from the first frame of the burst.
+		piece.position = position + direction * 18.0
 		piece.rotation = angle
 		piece.polygon = PackedVector2Array([Vector2(-3,0),Vector2(0,-5),Vector2(3,0),Vector2(0,5)]) if i % 3 == 0 else PackedVector2Array([Vector2(-2,-4),Vector2(2,-4),Vector2(2,4),Vector2(-2,4)])
 		piece.color = OFF_WHITE if i % 4 == 0 else color.lightened(0.12 * float(i % 3))
 		transient_root.add_child(piece)
-		var travel := 25.0 + float(i % 4) * 6.0
+		var travel := 24.0 + float(i % 4) * 4.0
 		var tween := create_tween().set_parallel(true)
 		tween.tween_property(piece, "position", position + direction * travel, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tween.tween_property(piece, "rotation", piece.rotation + PI * (0.8 + float(i % 2) * 0.45), duration)
@@ -408,8 +407,12 @@ func _spawn_sparkles(position: Vector2, color: Color, count: int, reach: float, 
 		var ray := Vector2.RIGHT.rotated(TAU * float(index) / float(count) + 0.28)
 		var sparkle := Polygon2D.new()
 		sparkle.name = "CupSparkle"
-		sparkle.position = position + ray * 12.0
-		sparkle.polygon = PackedVector2Array([Vector2(0,-7),Vector2(2,-2),Vector2(7,0),Vector2(2,2),Vector2(0,7),Vector2(-2,2),Vector2(-7,0),Vector2(-2,-2)])
+		sparkle.position = position + ray * 19.0
+		sparkle.polygon = PackedVector2Array([
+			Vector2(-2,-8), Vector2(2,-8), Vector2(2,-2), Vector2(7,-2),
+			Vector2(7,2), Vector2(2,2), Vector2(2,8), Vector2(-2,8),
+			Vector2(-2,2), Vector2(-7,2), Vector2(-7,-2), Vector2(-2,-2)
+		])
 		sparkle.color = color if index % 2 == 0 else OFF_WHITE
 		transient_root.add_child(sparkle)
 		var tween := create_tween().set_parallel(true)

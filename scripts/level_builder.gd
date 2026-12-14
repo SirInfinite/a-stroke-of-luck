@@ -345,6 +345,8 @@ func _create_box(
 	level_root.add_child(body)
 
 	var visual := CourseVisualFactory.create_connected_wall_visual(size, color, connections, pos, _world_biome())
+	if collision_kind == &"blocker":
+		visual.get_node("WallSurface").set("is_guard", true)
 	body.add_child(visual)
 	_world_walls.append({"face":visual.get_node("WallSurface"),"rect":Rect2(pos-size*0.5,size),"elevation":elevation})
 
@@ -375,13 +377,14 @@ func _create_hole(pos: Vector2, radius: float, elevation: int) -> void:
 	area.add_child(collision)
 
 func _create_cup_opening(pos: Vector2, radius: float, elevation: int) -> void:
-	var opening := Polygon2D.new()
+	var opening := Art.sprite("meadow_03/cup")
+	# Center the 34 × 17 opaque region on the existing trigger.
+	opening.offset = Vector2(0, -1.5)
+	opening.scale = Vector2(radius * 1.04 / 34.0, radius * 0.68 / 17.0)
 	opening.name = "CupOpening"
 	opening.position = pos
 	opening.z_index = _presentation_z_for_elevation(elevation) + 1
 	opening.set_meta(&"elevation", elevation)
-	opening.polygon = _ellipse_polygon(Vector2(radius * 0.52, radius * 0.34), 32)
-	opening.color = Color(0.02, 0.018, 0.015, 1.0)
 	level_root.add_child(opening)
 
 
@@ -391,6 +394,7 @@ func _create_hole_flag(pos: Vector2, elevation: int) -> void:
 		_terrain_color("outline", Color("252a2c"))
 	)
 	flag_root.position = pos
+	flag_root.set("art_folder", "snow_12" if _world_biome() == &"snow" else "meadow_03")
 	flag_root.z_index = _presentation_z_for_elevation(elevation) + 2
 	flag_root.set_meta(&"elevation", elevation)
 	level_root.add_child(flag_root)

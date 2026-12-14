@@ -9,6 +9,44 @@ const WorldArtScript := preload("res://scripts/presentation/world_art.gd")
 const TEST_SEED := 24681357
 
 
+func test_production_kits_load_complete_landmarks_and_native_size_turf() -> void:
+	for biome in WorldArtScript.BIOMES:
+		var seen := {}
+		for index in 4:
+			var path := WorldArtScript.landscape_path(biome, index, index < 3)
+			assert_false(seen.has(path))
+			seen[path] = true
+			var image := WorldArtScript.texture(path).get_image()
+			assert_true(image.get_used_rect().has_area())
+			assert_true(image.detect_alpha() != Image.ALPHA_NONE)
+		for cell in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN]:
+			for putting in [true, false]:
+				var tile := WorldArtScript.floor_sprite(biome, cell, putting)
+				assert_eq(tile.texture.get_size(), Vector2(48, 48))
+				assert_eq(tile.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
+				tile.free()
+
+
+func test_pilot_flags_and_cup_follow_the_generated_hole_on_other_seeds() -> void:
+	var holder := Node2D.new()
+	add_child_autofree(holder)
+	var builder := LevelBuilderScript.new()
+	holder.add_child(builder)
+	var profiles := BiomeDatabase.get_profiles()
+	for index in profiles.size():
+		var profile = profiles[index]
+		var level := HoleGenerator.generate_hole(profile, TEST_SEED, index, 2)
+		var course := builder.build_level(level, holder)
+		var cup := course.get_node("CupOpening") as Sprite2D
+		var flag := course.get_node("FlagAsset/Flag") as Sprite2D
+		var folder := "snow_12" if profile.id == &"snow" else "meadow_03"
+		assert_true(flag.texture.resource_path.contains(folder))
+		assert_eq(cup.global_position, course.get_node("Hole").global_position)
+		assert_eq(flag.get_parent().global_position, cup.global_position)
+		assert_eq(flag.scale, Vector2.ONE * 1.6)
+		course.free()
+
+
 func test_each_biome_has_a_complete_distinct_visual_profile() -> void:
 	var profiles: Array = BiomeDatabase.get_profiles()
 	var background_colors := {}

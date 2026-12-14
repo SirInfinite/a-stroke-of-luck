@@ -17,6 +17,8 @@ func configure(material: String, size: Vector2, joined: Dictionary) -> void:
 	connections = joined.duplicate()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var path := "objects/pad" if kind == "bounce_pad" else "objects/direction_plate" if kind == "direction" else "terrain/%s_a" % kind
+	if kind == "water":
+		path = "atelier/water_a"
 	body = Art.sprite(path, Vector2.ZERO, dimensions)
 	body.name = "MaterialSprite"
 	body.show_behind_parent = true
@@ -37,7 +39,8 @@ func _process(delta: float) -> void:
 	var frame := int(elapsed * 1.6 + phase * 2.0) % 2
 	if frame == last_frame: return
 	last_frame = frame
-	body.texture = Art.texture("terrain/%s_%s" % [kind, "a" if frame == 0 else "b"])
+	var folder := "atelier" if kind == "water" else "terrain"
+	body.texture = Art.texture("%s/%s_%s" % [folder, kind, "a" if frame == 0 else "b"])
 
 func _draw() -> void:
 	if kind in ["bounce_pad", "direction"]: return
@@ -53,4 +56,13 @@ func _draw() -> void:
 			"bottom": rect.position.y = half.y - 4.1667; rect.size.y = 4.1667
 			"left": rect.size.x = 4.1667
 			"right": rect.position.x = half.x - 4.1667; rect.size.x = 4.1667
-		draw_rect(rect, light if edge in ["top", "left"] else dark)
+		# Two-tone cut bank only on exposed edges. Never outline a shared seam.
+		draw_rect(rect, dark)
+		var lip := rect
+		if edge in ["top", "bottom"]:
+			lip.size.y *= 0.5
+		else:
+			lip.size.x *= 0.5
+		if edge == "top" or edge == "left":
+			lip.position += rect.size - lip.size
+		draw_rect(lip, light if edge in ["top", "left"] else light.lerp(dark, 0.42))

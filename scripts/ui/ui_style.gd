@@ -49,13 +49,14 @@ static func pixel_frame(kind := "panel", content := 8.0) -> StyleBoxTexture:
 
 static func _frame_texture(kind: String) -> Texture2D:
 	if not _frame_textures.has(kind):
-		_frame_textures[kind] = load("res://assets/ui/panels/%s.png" % kind)
+		_frame_textures[kind] = load("res://assets/ui/panels/atelier/%s.png" % kind)
 	return _frame_textures[kind]
 
 
 static func disclosure_band(ink: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(INK_DEEP, 0.58)
+	var base := BONUS_DARK if ink == BONUS else CURSE_DARK
+	style.bg_color = Color(INK_DEEP.lerp(base, 0.58), 0.86)
 	style.border_color = Color(ink, 0.64)
 	style.border_width_left = 3
 	return style

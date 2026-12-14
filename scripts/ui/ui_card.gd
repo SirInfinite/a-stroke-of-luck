@@ -299,10 +299,8 @@ func _create_effect_panel(parent: Control, label_text: String, icon_name: String
 	margin.add_child(row)
 	var effect_icon := UIIconScript.new()
 	effect_icon.name = "%sIcon" % label_text
-	effect_icon.custom_minimum_size = Vector2(34.0, 34.0)
+	effect_icon.custom_minimum_size = Vector2(22, 22)
 	effect_icon.configure(icon_name, UIStyleScript.PAPER, semantic_color)
-	effect_icon.visible = false
-	row.add_child(effect_icon)
 	var copy := VBoxContainer.new()
 	copy.name = "Copy"
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -313,6 +311,11 @@ func _create_effect_panel(parent: Control, label_text: String, icon_name: String
 	heading.name = "Heading"
 	heading.text = "%s  •  %s" % [label_text.to_upper(), "RUN" if label_text == "Benefit" else "3 HOLES"]
 	UIStyleScript.apply_ui(heading, 17, semantic_color, true)
+	var inset := StyleBoxEmpty.new()
+	inset.content_margin_left = 28
+	heading.add_theme_stylebox_override("normal", inset)
+	heading.add_child(effect_icon)
+	effect_icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_KEEP_SIZE)
 	copy.add_child(heading)
 	var description := Label.new()
 	description.name = "Description"
