@@ -3,4 +3,14 @@
 .import/
 .export/
 *.import
+!addons/gut/**/*.import
+!addons/gut/*.import
 /android/
+
+# Chainlink local runtime state
+.chainlink/issues.db
+.chainlink/issues.db-shm
+.chainlink/issues.db-wal
+.chainlink/agent.json
+.chainlink/.cache/
+.chainlink/.locks-cache/
