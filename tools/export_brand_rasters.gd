@@ -2,7 +2,7 @@ extends SceneTree
 ## Deterministic build tool, excluded from exports. Uses the same SVG rasterizer
 ## as the game. Only writes the named app PNG/ICO assets; never an executable.
 
-const SIZES := [16, 32, 48, 128, 256]
+const SIZES := [16, 32, 48, 64, 128, 256]
 const OUTPUT := "res://assets/ui/brand/"
 
 

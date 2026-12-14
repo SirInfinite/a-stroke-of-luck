@@ -172,7 +172,8 @@ func test_all_rarity_cards_preserve_disclosure_and_authoritative_values() -> voi
 func test_native_theme_glyphs_and_app_assets_load() -> void:
 	assert_eq(ThemeAsset.get_icon("arrow", "OptionButton").get_size(), Vector2(16, 16))
 	assert_eq(ThemeAsset.get_icon("radio_checked", "PopupMenu").get_size(), Vector2(16, 16))
-	for size_value: int in [16, 32, 48, 128, 256]:
+	var sizes := [16, 32, 48, 64, 128, 256]
+	for size_value: int in sizes:
 		var texture := load("res://assets/ui/brand/app_icon_%d.png" % size_value) as Texture2D
 		assert_not_null(texture)
 		assert_eq(texture.get_size(), Vector2.ONE * size_value)
@@ -180,14 +181,14 @@ func test_native_theme_glyphs_and_app_assets_load() -> void:
 	assert_not_null(icon)
 	var ico := FileAccess.get_file_as_bytes("res://assets/ui/brand/app_icon.ico")
 	assert_eq(ico.decode_u16(2), 1)
-	assert_eq(ico.decode_u16(4), 5)
-	for index in range(5):
+	assert_eq(ico.decode_u16(4), sizes.size())
+	for index in sizes.size():
 		var entry := 6 + index * 16
 		var count := ico.decode_u32(entry + 8)
 		var offset := ico.decode_u32(entry + 12)
 		var image := Image.new()
 		assert_eq(image.load_png_from_buffer(ico.slice(offset, offset + count)), OK)
-		assert_eq(image.get_width(), [16, 32, 48, 128, 256][index])
+		assert_eq(image.get_size(), Vector2i(sizes[index], sizes[index]))
 
 
 func test_warning_and_navigation_keep_their_meaning() -> void:
